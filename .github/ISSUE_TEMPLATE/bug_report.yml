@@ -43,8 +43,7 @@ body:
       placeholder: |
         1. Start NeoForge server  
         2. Join world  
-        3. Use Bottled Dye  
-        4. Crash happens
+        3. Crash happens
 
   - type: textarea
     id: logs
