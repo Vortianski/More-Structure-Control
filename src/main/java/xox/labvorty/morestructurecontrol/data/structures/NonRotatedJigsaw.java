@@ -1,0 +1,128 @@
+package xox.labvorty.morestructurecontrol.data.structures;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import xox.labvorty.morestructurecontrol.data.placements.NonRotatedJigsawPlacement;
+import xox.labvorty.morestructurecontrol.init.MoreStructureControlStructureTypes;
+
+import java.util.Optional;
+
+public class NonRotatedJigsaw extends Structure {
+    public static final Codec<NonRotatedJigsaw> CODEC = ExtraCodecs.validate(
+            RecordCodecBuilder.<NonRotatedJigsaw>mapCodec(instance ->
+                    instance.group(NonRotatedJigsaw.settingsCodec(instance),
+                            StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(structure -> structure.startPool),
+                            ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter(structure -> structure.startJigsawName),
+                            Codec.intRange(0, 30).fieldOf("size").forGetter(structure -> structure.maxDepth),
+                            HeightProvider.CODEC.fieldOf("start_height").forGetter(structure -> structure.startHeight),
+                            Codec.BOOL.fieldOf("use_expansion_hack").forGetter((structure) -> structure.useExpansionHack),
+                            Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter(structure -> structure.projectStartToHeightmap),
+                            Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter(structure -> structure.maxDistanceFromCenter)
+                    ).apply(instance, NonRotatedJigsaw::new)),
+                    NonRotatedJigsaw::verifyRange
+            ).codec();
+    private final Holder<StructureTemplatePool> startPool;
+    private final Optional<ResourceLocation> startJigsawName;
+    private final int maxDepth;
+    private final HeightProvider startHeight;
+    private final boolean useExpansionHack;
+    private final Optional<Heightmap.Types> projectStartToHeightmap;
+    private final int maxDistanceFromCenter;
+
+    private static DataResult<NonRotatedJigsaw> verifyRange(NonRotatedJigsaw nonRotatedJigsaw) {
+        byte b0;
+        switch (nonRotatedJigsaw.terrainAdaptation()) {
+            case NONE:
+                b0 = 0;
+                break;
+            case BURY:
+            case BEARD_THIN:
+            case BEARD_BOX:
+                b0 = 12;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        int i = b0;
+        return nonRotatedJigsaw.maxDistanceFromCenter + i > 128 ? DataResult.error(() -> {
+            return "Structure size including terrain adaptation must not exceed 128";
+        }) : DataResult.success(nonRotatedJigsaw);
+    }
+
+    public NonRotatedJigsaw(
+            Structure.StructureSettings settings,
+            Holder<StructureTemplatePool> templatePoolHolder,
+            Optional<ResourceLocation> resourceLocationOptional,
+            int maxDepth,
+            HeightProvider heightProvider,
+            boolean useExpansionHack,
+            Optional<Heightmap.Types> projectStartToHeightmap,
+            int maxDistanceFromCenter
+    ) {
+        super(settings);
+        this.startPool = templatePoolHolder;
+        this.startJigsawName = resourceLocationOptional;
+        this.maxDepth = maxDepth;
+        this.startHeight = heightProvider;
+        this.useExpansionHack = useExpansionHack;
+        this.projectStartToHeightmap = projectStartToHeightmap;
+        this.maxDistanceFromCenter = maxDistanceFromCenter;
+    }
+
+    public NonRotatedJigsaw(
+            Structure.StructureSettings pSettings,
+            Holder<StructureTemplatePool> pStartPool,
+            int pMaxDepth,
+            HeightProvider pStartHeight,
+            boolean pUseExpansionHack,
+            Heightmap.Types pProjectStartToHeightmap
+    ) {
+        this(pSettings, pStartPool, Optional.empty(), pMaxDepth, pStartHeight, pUseExpansionHack, Optional.of(pProjectStartToHeightmap), 80);
+    }
+
+    public NonRotatedJigsaw(
+            Structure.StructureSettings pSettings,
+            Holder<StructureTemplatePool> pStartPool,
+            int pMaxDepth,
+            HeightProvider pStartHeight,
+            boolean pUseExpansionHack
+    ) {
+        this(pSettings, pStartPool, Optional.empty(), pMaxDepth, pStartHeight, pUseExpansionHack, Optional.empty(), 80);
+    }
+
+    public Optional<Structure.GenerationStub> findGenerationPoint(
+            Structure.GenerationContext pContext
+    ) {
+        ChunkPos chunkpos = pContext.chunkPos();
+        int i = this.startHeight.sample(pContext.random(), new WorldGenerationContext(pContext.chunkGenerator(), pContext.heightAccessor()));
+        BlockPos blockpos = new BlockPos(chunkpos.getMinBlockX(), i, chunkpos.getMinBlockZ());
+
+        return NonRotatedJigsawPlacement.addPieces(
+                pContext,
+                this.startPool,
+                this.startJigsawName,
+                this.maxDepth,
+                blockpos,
+                this.useExpansionHack,
+                this.projectStartToHeightmap,
+                this.maxDistanceFromCenter
+        );
+    }
+
+    public StructureType<?> type() {
+        return MoreStructureControlStructureTypes.NON_ROTATED_JIGSAW.get();
+    }
+}
