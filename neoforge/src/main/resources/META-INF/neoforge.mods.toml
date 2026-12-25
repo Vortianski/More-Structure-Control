@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+issueTrackerURL = ""
+license = "MIT"
+
+[[mods]]
+modId = "morestructurecontrol"
+version = "${version}"
+displayName = "More Structure Control"
+authors = "Vortianski"
+description = '''
+Mod that improves control over structures using custom structure types and processors
+'''
+logoFile = "logo.png"
+
+[[dependencies.morestructurecontrol]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.morestructurecontrol]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[mixins]]
+config = "morestructurecontrol.mixins.json"
