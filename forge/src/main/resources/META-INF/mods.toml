@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+issueTrackerURL = "https://github.com/Vortianski/More-Structure-Control/issues"
+license = "MIT"
+
+[[mods]]
+modId = "morestructurecontrol"
+version = "${version}"
+displayName = "More Structure Control"
+authors = "Vortianski"
+description = '''
+Mod that improves control over structures using custom structure types and processors
+'''
+logoFile = "logo.png"
+
+[[dependencies.morestructurecontrol]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.morestructurecontrol]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,)"
+ordering = "NONE"
+side = "BOTH"

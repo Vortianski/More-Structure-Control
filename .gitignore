@@ -1,0 +1,15 @@
+/.gradle/
+/.idea/
+/build/
+/.architectury-transformer/
+
+/common/build/
+/common/.gradle/
+
+/fabric/build/
+/fabric/.gradle/
+/fabric/run/
+
+/forge/build/
+/forge/.gradle/
+/forge/run/

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "morestructurecontrol",
+  "version": "${version}",
+  "name": "More Structure Control",
+  "description": "Mod that improves control over structures using custom structure types and processors",
+  "authors": [
+    "Vortianski"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/members/vortianski/projects",
+    "sources": "https://github.com/Vortianski/More-Structure-Control/"
+  },
+  "license": "MIT",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "xox.labvorty.morestructurecontrol.fabric.MoreStructureControlModFabric"
+    ],
+    "client": [
+      "xox.labvorty.morestructurecontrol.fabric.client.MoreStructureControlModFabricClient"
+    ]
+  },
+  "mixins": [
+    "morestructurecontrol.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
